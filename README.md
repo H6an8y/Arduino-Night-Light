@@ -9,13 +9,13 @@ A 3D-printed house that lights up when the room gets dark. Flip a switch to keep
 
 The LED is **white**. The camera gave it a blue tint. [Watch the full test](light-test.mp4) · [See inside the base](switch-and-interior.mp4)
 
-[Download the complete build kit](NightLight-Kit.zip) · Includes both sketches in Arduino-ready folders, CAD files, diagrams and videos.
+[Download the complete build kit](NightLight-Kit.zip) · Includes all three sketches in Arduino-ready folders, CAD files, diagrams and videos.
 
 ## Before you start
 
 I built this for students who enjoy making things and have a little experience with Arduino and basic circuits. You can send the STL files straight to a print service. If you know some SOLIDWORKS, try modelling your own mushroom, favourite character or another shape. Keep the base accessible and leave the sensor a clear view of the room.
 
-[Materials](#materials) · [Printing](#1-print-the-enclosure) · [Wiring](#2-wire-the-breadboard) · [Assembly](#3-fit-the-parts) · [Hysteresis](#4-why-my-first-build-flashed) · [Calibration](#5-calibrate-your-sensor) · [Code](#6-upload-the-night-light-code) · [Results](#7-test-the-finished-lamp)
+[Materials](#materials) · [Printing](#1-print-the-enclosure) · [Wiring](#2-wire-the-breadboard) · [Check wiring](#check-your-wiring) · [Assembly](#3-fit-the-parts) · [Hysteresis](#4-why-my-first-build-flashed) · [Calibration](#5-calibrate-your-sensor) · [Code](#6-upload-the-night-light-code) · [Results](#7-test-the-finished-lamp) · [Ask a question](#questions-and-contact)
 
 ## Materials
 
@@ -35,6 +35,18 @@ I built this for students who enjoy making things and have a little experience w
 | Disc magnets | 8 | 3 mm diameter × 1 mm thick, four pairs |
 | Hot glue gun and glue sticks | 1 set | Fix the windows and magnets |
 | Computer with Arduino IDE | 1 | Arduino AVR Boards support, no extra sketch libraries |
+
+### Optional tools for a permanent build
+
+The breadboard version works without soldering or drilling. I would use these for the next version.
+
+| Item | Quantity | Purpose |
+|---|---:|---|
+| Soldering iron with stand, electronics solder and fume extraction | 1 set | Solder the switch leads and permanent connections after testing |
+| Perfboard, insulated hookup wire, wire cutters and strippers | 1 set | Replace loose jumpers with shorter wires below the windows |
+| Heat-shrink tubing | Assorted sizes | Insulate exposed joints on the switch |
+| Mini rotary tool or small drill, suitable bit, clamp and eye protection | 1 set | Mount the switch in a printed base without a hole |
+| Callipers | 1 pair | Measure the switch bushing before drilling or editing the CAD |
 
 **Power for a first build.** Use USB throughout this guide. My prototype also had a covered two-cell holder and two 18650 cells labelled 3.7 V, 9250 mWh each. These are shown for reference. Leave the battery leads disconnected and insulated. For portable use, choose a protected USB supply compatible with your board. [Battery safety background](https://publications.aap.org/aapnews/news/10440/Health-Alerts-ATVs-trumpets-furniture-and-more)
 
@@ -57,28 +69,58 @@ Download [SolidWorks.zip](SolidWorks.zip) for the editable parts and assembly. E
 
 ## 2. Wire the breadboard
 
-Unplug power. Place the Nano across the centre gap. Connect ground first, then the LED, sensor and switch. The negative rail becomes the common ground when you connect it to Nano GND. Keep the battery connections in the diagram disconnected for USB testing.
+Disconnect USB and the battery before changing any wires. Place the Nano across the centre channel with **USB on the left**. In these drawings, column **1 is on the right**. The two rows of Nano pins occupy **d16 to d2** and **h16 to h2**. If your board is numbered differently, use the Nano pin labels.
 
-![Breadboard with the Nano USB connector facing left, LED on D9, sensor on A1 and toggle on D3](wiring.png)
+**How to read the drawings.** A hole such as `a13` is row a, column 13. In each column, a–e form one group and f–j form another. Green strips show the groups used in that step. A ring marks a connection. Crossing wires do not connect. Keep earlier wires in place as you add each new group. The switch and sensor are drawn enlarged beside the Nano. Only their jumper wires go into the marked holes.
 
-[Open the scalable wiring diagram](wiring.svg)
+### A. LED and ground
 
-The drawing shows an equivalent layout. The USB connector faces left and column 1 is on the right. Follow the printed labels on the sensor module. The front view assumes the pins point up.
+![D9 through 220 ohms to the long leg. Short leg and Nano ground share the upper blue rail.](led.svg)
 
-| Connection | Breadboard route in the diagram |
-|---|---|
-| Main LED | D9 → 220 Ω resistor from a13 to a16 → jumper b16 to f22 → LED anode at j22 |
-| LED return | Cathode at j21 → f21 to upper negative rail |
-| Common ground | Nano GND at a5 → same upper negative rail |
-| Switch | D3 at a7 → centre contact. One outer contact → GND at c5. Leave the other free. |
-| Sensor | AO → A1 at j12. GND → j3. VCC → j5 for a 5 V-compatible module. Leave DO open. |
-| Prototype battery holder only | Red lead → VIN at j2. Black lead → upper negative rail shared with a5. |
+1. Run a jumper from **a5 (GND)** to the upper blue minus rail. Use one continuous section of the rail for both ground wires.
+2. Insert the **220 Ω** resistor between **a13 (D9)** and **a16**. Run a jumper from **b16** to **f22**.
+3. Insert the LED’s long leg (+) at **j22** and its short leg (−) at **j21**. The flat edge also marks the negative side. Connect **f21** to the same blue rail.
 
-The LED’s longer lead is usually the anode (+). The flat edge marks the cathode (−). On my sensor, the **back view** reads **VCC · GND · DO · AO** from left to right. Check the labels on yours. AO gives a range of readings, while DO gives only two states.
+### B. Toggle switch
 
-The switch selects **automatic** or **always on**. It does not disconnect power. D3 uses the Nano’s internal pull-up, so an open switch reads HIGH and a connection to ground reads LOW.
+![Middle terminal to D3 at a7. One outer terminal to GND at c5. Other terminal unused.](switch.svg)
+
+Connect the **centre terminal** to **a7 (D3)**. Connect **one outer terminal** to **c5 (GND)**. Leave the third terminal free. Swapping which outer terminal you use reverses the lever direction. This selects automatic or always on. It does not disconnect power.
+
+### C. Light sensor
+
+![Sensor viewed from behind with pins pointing down. AO to j12, GND to j3, VCC to j5. DO is unused.](sensor.svg)
+
+| Module pin | Nano pin | Hole |
+|---|---|---|
+| AO (analogue output) | A1 | j12 |
+| GND | GND | j3 |
+| VCC on my 5 V-compatible board | 5V | j5 |
+| DO (digital output) | Leave disconnected | — |
+
+My module reads **VCC · GND · DO · AO** from the back with the pins pointing **up**. In the drawing the pins point **down**, so the order is reversed. Always match the printed labels on your own board.
+
+[Full breadboard overview with battery holder](wiring.svg) · [Large PNG](wiring.png)
+
+The prototype holder’s red lead goes to VIN at j2 and its black lead goes to the common blue rail. **Leave both disconnected for the USB tests.**
 
 > The [classic Nano pinout](https://content.arduino.cc/assets/Pinout-NANO_latest.pdf) specifies 7–12 V at VIN. Two cells alone do not establish the holder voltage or protection. Never feed a two-cell series pack into 5V. If leads heat up, stop using the circuit until the fault is resolved.
+
+### Check your wiring
+
+Before fitting the house, download [WiringCheck.ino](WiringCheck.ino). Keep a copy of your current program. Uploading a test replaces the sketch on the board.
+
+1. Check for bare wires touching and confirm the resistor is in series with the LED. Connect USB only.
+2. Open the sketch in Arduino IDE. Allow the IDE to create a matching folder if prompted. Choose **Arduino Nano**, the matching processor and port, then **Upload**.
+3. Open **Serial Monitor** at **9600 baud**. Send one uppercase letter at a time. The LED starts blinking automatically.
+
+| Send | Test | Expected result | If it fails |
+|---|---|---|---|
+| `L` | External LED on D9 | One second on, one second off. Serial alternates between D9 HIGH and LOW. | If the text changes but the lamp stays dark, unplug USB and check polarity, the resistor, b16–f22 and both ground wires. |
+| `S` | Flip the switch twice | The LED stays off. D3 changes between HIGH (open, automatic) and LOW (grounded, always on). | Always HIGH suggests a missing ground or wrong terminal. Always LOW suggests D3 is permanently grounded. Check the centre lug. |
+| `A` | Cover the sensor, then uncover it | The LED stays off. A1 changes repeatedly between two different ranges. Write down which direction means darker. | Check AO versus DO, VCC, GND and A1. Move the sensor away from board indicators. |
+
+**Why test separately?** The switch test reads D3 directly, even if the LED is backwards. The sensor test keeps the lamp off so it sees the room alone. After all three pass, fit the enclosure, run the calibration sketch in step 5 and restore the main sketch in step 6.
 
 ## 3. Fit the parts
 
@@ -95,7 +137,9 @@ The battery holder sits on the left and the breadboard on the right. The green a
 
 I noticed the problem when I tested the lamp with the house fitted. Light from the LED bounced off the inside walls and reached the sensor. The lamp was changing its own reading even though the room stayed dark.
 
-On my module, **a higher A1 reading means less light**. Imagine a single switching point of 500. In a dark room the sensor reads 600, so the LED turns on. Reflections bring the reading down to 480, so it turns off. The reading returns to 600 and the cycle repeats.
+On my module, **a higher A1 reading means less light**. Your sensor board may behave the other way round. The light-dependent resistor and a fixed resistor form a voltage divider. Swapping their positions reverses how the output voltage changes with light. Use the cover test above to find your direction, then follow step 5 if you need to reverse the reading.
+
+Imagine a single switching point of 500. In a dark room the sensor reads 600, so the LED turns on. Reflections bring the reading down to 480, so it turns off. The reading returns to 600 and the cycle repeats.
 
 I fixed this by using **hysteresis**. The lamp needs a different reading to switch off than it needed to switch on. I chose **560 and 400** by testing my own module under the lights at home. The sequence below illustrates the idea with example readings.
 
@@ -161,5 +205,14 @@ Both clips are silent. The three frames above come from the first clip.
 
 ## What I would change next
 
-- **Wiring.** I would replace the plug-in Dupont jumpers with short, soldered and insulated connections on perfboard. Routing the wires along the edges of the base would keep them out of the light path.
-- **Switch mounting.** I would measure the threaded bushing and add a mounting hole to the base in SolidWorks, leaving room inside for the terminals. For an existing print, I could remove the electronics and batteries, then drill the empty base with a mini rotary tool and a suitable bit. The switch would pass through the hole and be secured with its nut.
+1. **Keep wire shadows out of the windows.** I can see the jumper wires through the walls when the lamp is on. I would test the layout on the breadboard, then transfer it to perfboard with short soldered wires along the base. I would insulate the joints and repeat the three wiring checks before closing it.
+2. **Give the switch a permanent home.** The prototype switch hangs from two leads. I would measure the threaded bushing and add a hole in SOLIDWORKS, allowing space for the nut, terminals and wires. For an existing print, remove all electronics and batteries, clamp the empty base, wear eye protection and use a small drill or rotary tool with a suitable bit. Clear away chips before refitting the switch and tightening its nut.
+3. **Separate the lamp from the sensor.** I would try a small opaque divider that blocks light from the LED while leaving the sensor open to the room. I would compare A1 with the LED off and on under identical lighting before and after adding it. A smaller difference means less feedback.
+4. **Make the base easier to service.** I would add a removable board mount, a USB opening and a channel for the switch wires. That would let me recalibrate the assembled lamp without trapping wires under the magnetic lid.
+5. **Check different rooms.** I chose 560 and 400 at home. I would repeat the four calibration readings at dusk, under a desk lamp and beside a window, then check for repeated switching with the house closed.
+
+## Questions and contact
+
+Building your own version? [Ask me a question on GitHub](https://github.com/H6an8y/Arduino-Night-Light/issues/new) or [browse existing questions](https://github.com/H6an8y/Arduino-Night-Light/issues). I can reply in English or Chinese.
+
+Please include the step you reached, your board and sensor model, what you expected and what happened. For wiring questions, add a clear photo and the results of `L`, `S` and `A`. For flickering, include the four readings from step 5. Issues are public, so leave out personal information.
